@@ -108,6 +108,7 @@ RUN set -eux; \
 		tzdata \
 		# add setpriv for step down from root.
 		setpriv \
+		bash \
 		openssl \
 		libgcc \
 		# add tini to act as PID 1 and reap orphaned/zombie processes
