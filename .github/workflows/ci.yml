@@ -41,7 +41,22 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 2
-      - uses: docker-library/bashbrew@a519e31d2ed9cb229ff38ab4488e78bfa09d7a2a # v0.1.14
+      # Inlined docker-library/bashbrew@v0.1.14: its composite action uses an unpinned actions/setup-go@v6, which the org SHA-pinning policy rejects.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: docker-library/bashbrew
+          ref: a519e31d2ed9cb229ff38ab4488e78bfa09d7a2a # v0.1.14
+          path: .bashbrew
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: .bashbrew/go.mod
+      - name: Install Bashbrew
+        run: |
+          bashbrewDir="$GITHUB_WORKSPACE/.bashbrew"
+          "$bashbrewDir/bashbrew.sh" --version > /dev/null
+          "$bashbrewDir/bin/bashbrew" --version
+          echo "$bashbrewDir/bin" >> "$GITHUB_PATH"
+          echo "BASHBREW_SCRIPTS=$bashbrewDir/scripts" >> "$GITHUB_ENV"
       - id: check-secrets
         name: Output publish flags for downstream jobs
         run: |
